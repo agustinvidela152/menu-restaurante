@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="es">
+<head><style>
+body{
+  font-family:Arial;
+  background:#f2f2f2;
+  padding:10px;
+}
+div{
+  background:white;
+  border-radius:10px;
+}
+button{
+  padding:10px;
+  border:none;
+  border-radius:8px;
+  background:#007bff;
+  color:white;
+}
+</style>
+
+<meta charset="UTF-8">
+<title>Mozo</title>
+</head>
+
+<body>
+
+<h2>🔐 Login Mozo</h2>
+<input type="password" id="clave">
+<button id="btnLogin">Entrar</button>
+
+<hr>
+
+<div id="panel" style="display:none">
+<h1>📋 Mozo</h1>
+<div id="lista"></div>
+</div>
+
+<script>
+const CLAVE_MOZO="1234";
+
+document.getElementById("btnLogin").addEventListener("click",()=>{
+  if(document.getElementById("clave").value===CLAVE_MOZO){
+    document.getElementById("panel").style.display="block";
+    document.querySelector("h2").style.display="none";
+  } else alert("Clave incorrecta");
+});
+
+function cargar(){
+  const cont=document.getElementById("lista");
+  cont.innerHTML="";
+
+  const pedidos=JSON.parse(localStorage.getItem("pedidos"))||[];
+
+  pedidos.forEach((p,i)=>{
+    if(p.estado==="listo"){
+      const div=document.createElement("div");
+      div.style.border="1px solid black";
+      div.style.margin="10px";
+      div.style.padding="10px";
+
+      div.innerHTML=`
+        <h3>Mesa ${p.mesa}</h3>
+        <p>Pedido listo</p>
+        <button onclick="entregar(${i})">Entregar</button>
+      `;
+      cont.appendChild(div);
+    }
+  });
+}
+
+function entregar(i){
+  const pedidos=JSON.parse(localStorage.getItem("pedidos"));
+  pedidos.splice(i,1);
+  localStorage.setItem("pedidos",JSON.stringify(pedidos));
+  cargar();
+}
+
+setInterval(cargar,1000);
+</script>
+
+</body>
+</html>
+
+

@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Validar pago</title>
+</head>
+
+<body>
+
+<h1>✔ Validación de pago</h1>
+<p id="estado">Procesando...</p>
+
+<script>
+const params = new URLSearchParams(window.location.search);
+const id = params.get("id");
+
+let pedidos = JSON.parse(localStorage.getItem("pedidos")) || [];
+
+const pedido = pedidos.find(p => p.id == id);
+
+if (!pedido) {
+  document.getElementById("estado").textContent = "❌ Pedido no encontrado";
+} else {
+  pedido.estado = "pagado";
+  localStorage.setItem("pedidos", JSON.stringify(pedidos));
+  document.getElementById("estado").textContent = "✅ Pedido enviado a cocina";
+}
+</script>
+
+</body>
+</html>
