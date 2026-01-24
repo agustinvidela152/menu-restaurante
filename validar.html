@@ -1,31 +1,55 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<meta charset="UTF-8">
-<title>Validar pago</title>
+  <meta charset="UTF-8">
+  <title>Validar pago</title>
 </head>
-
 <body>
 
-<h1>✔ Validación de pago</h1>
-<p id="estado">Procesando...</p>
+<h2 id="estado">Procesando pago...</h2>
+
+<!-- SUPABASE SDK -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <script>
-const params = new URLSearchParams(window.location.search);
-const id = params.get("id");
+  const supabaseUrl = "https://sdxulxjqmhuvnyfhjwxb.supabase.co";
+  const supabaseKey = "sb_publishable_5j9hDUSbTCSggj7RM0aADA_9Xlv2wwj";
 
-let pedidos = JSON.parse(localStorage.getItem("pedidos")) || [];
+  const supabase = window.supabase.createClient(
+    supabaseUrl,
+    supabaseKey
+  );
 
-const pedido = pedidos.find(p => p.id == id);
+  const params = new URLSearchParams(window.location.search);
+  const id = params.get("id");
 
-if (!pedido) {
-  document.getElementById("estado").textContent = "❌ Pedido no encontrado";
-} else {
-  pedido.estado = "pagado";
-  localStorage.setItem("pedidos", JSON.stringify(pedidos));
-  document.getElementById("estado").textContent = "✅ Pedido enviado a cocina";
-}
+  async function validarPago() {
+    if (!id) {
+      document.getElementById("estado").textContent = "❌ ID inválido";
+      return;
+    }
+
+    const { error } = await supabase
+      .from("pedidos")
+      .update({ estado: "pagado" })
+      .eq("id", id);
+
+    if (error) {
+      console.error(error);
+      document.getElementById("estado").textContent =
+        "❌ Error al validar el pago";
+      return;
+    }
+
+    document.getElementById("estado").innerHTML = `
+      ✅ Pago confirmado<br>
+      El pedido fue enviado a cocina
+    `;
+  }
+
+  validarPago();
 </script>
 
 </body>
 </html>
+

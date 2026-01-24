@@ -1,191 +1,165 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<meta charset="UTF-8">
-<title>Cliente</title>
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta charset="UTF-8">
+  <title>Menú restaurante</title>
 
-<style>
-body{
-  font-family: Arial, sans-serif;
-  background:#f4f4f4;
-  margin:0;
-  padding:10px;
-}
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      padding: 20px;
+      background: #f5f5f5;
+    }
 
-h1{text-align:center;}
+    h1 {
+      text-align: center;
+    }
 
-.producto{
-  background:white;
-  padding:15px;
-  margin:10px 0;
-  border-radius:10px;
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  box-shadow:0 0 5px rgba(0,0,0,0.1);
-}
+    .item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: white;
+      padding: 10px;
+      margin-bottom: 8px;
+      border-radius: 6px;
+    }
 
-.producto button{
-  background:#28a745;
-  color:white;
-  border:none;
-  padding:10px 15px;
-  border-radius:50%;
-  font-size:18px;
-}
+    .item button {
+      width: 35px;
+      height: 35px;
+      font-size: 20px;
+      border: none;
+      border-radius: 50%;
+      cursor: pointer;
+    }
 
-#listaPedido li{
-  background:white;
-  margin:5px 0;
-  padding:10px;
-  border-radius:8px;
-  display:flex;
-  justify-content:space-between;
-}
+    .add {
+      background: #28a745;
+      color: white;
+    }
 
-#btnConfirmar{
-  width:100%;
-  padding:15px;
-  background:#007bff;
-  color:white;
-  border:none;
-  border-radius:10px;
-  font-size:18px;
-  margin-top:10px;
-}
-</style>
+    .remove {
+      background: #dc3545;
+      color: white;
+    }
+
+    #pedido {
+      margin-top: 20px;
+      background: white;
+      padding: 10px;
+      border-radius: 6px;
+    }
+
+    #btnPagar {
+      margin-top: 15px;
+      width: 100%;
+      padding: 15px;
+      font-size: 18px;
+      background: #007bff;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+  </style>
 </head>
 
 <body>
 
 <h1>Menú</h1>
-<p id="mesa-info"></p>
 
-<div class="producto">
-  <span>🍔 Hamburguesa<br>$2500</span>
-  <button onclick="agregar('Hamburguesa',2500)">+</button>
+<div id="menu"></div>
+
+<div id="pedido">
+  <h2>Pedido</h2>
+  <ul id="listaPedido"></ul>
+  <strong>Total: $<span id="total">0</span></strong>
 </div>
 
-<div class="producto">
-  <span>🍕 Pizza<br>$3000</span>
-  <button onclick="agregar('Pizza',3000)">+</button>
-</div>
-
-<div class="producto">
-  <span>🥤 Gaseosa<br>$1200</span>
-  <button onclick="agregar('Gaseosa',1200)">+</button>
-</div>
-
-<hr>
-
-<h2>Pedido</h2>
-<ul id="listaPedido"></ul>
-<p>Total: $<span id="total">0</span></p>
-
-<button id="btnConfirmar">Llamar mozo para pagar</button>
+<button id="btnPagar">Llamar mozo para pagar</button>
 
 <script>
-// ===== MESA =====
-const params = new URLSearchParams(window.location.search);
-const mesa = params.get("mesa") || "Sin mesa";
-document.getElementById("mesa-info").textContent = "Mesa " + mesa;
+  const productos = [
+    { id: 1, nombre: "Hamburguesa", precio: 2500 },
+    { id: 2, nombre: "Pizza", precio: 3000 },
+    { id: 3, nombre: "Gaseosa", precio: 1200 }
+  ];
 
-// ===== PEDIDO =====
-let total = 0;
-let pedido = [];
+  let pedido = [];
 
-const lista = document.getElementById("listaPedido");
-const totalSpan = document.getElementById("total");
+  const menuDiv = document.getElementById("menu");
+  const listaPedido = document.getElementById("listaPedido");
+  const totalSpan = document.getElementById("total");
 
-function agregar(nombre, precio){
-  pedido.push({nombre,precio});
+  function renderMenu() {
+    menuDiv.innerHTML = "";
+    productos.forEach(p => {
+      const div = document.createElement("div");
+      div.className = "item";
+      div.innerHTML = `
+        <span>${p.nombre} - $${p.precio}</span>
+        <button class="add">+</button>
+      `;
+      div.querySelector("button").onclick = () => agregarProducto(p);
+      menuDiv.appendChild(div);
+    });
+  }
 
-  const li = document.createElement("li");
-  li.textContent = nombre + " - $" + precio;
+  function agregarProducto(prod) {
+    pedido.push(prod);
+    renderPedido();
+  }
 
-  const btn = document.createElement("button");
-  btn.textContent="❌";
+  function quitarProducto(index) {
+    pedido.splice(index, 1);
+    renderPedido();
+  }
 
-  btn.onclick = ()=>{
-    lista.removeChild(li);
-    total -= precio;
+  function renderPedido() {
+    listaPedido.innerHTML = "";
+    let total = 0;
+
+    pedido.forEach((p, i) => {
+      total += p.precio;
+      const li = document.createElement("li");
+      li.innerHTML = `
+        ${p.nombre} - $${p.precio}
+        <button class="remove">❌</button>
+      `;
+      li.querySelector("button").onclick = () => quitarProducto(i);
+      listaPedido.appendChild(li);
+    });
+
     totalSpan.textContent = total;
-    const i = pedido.findIndex(p=>p.nombre==nombre);
-    pedido.splice(i,1);
-  };
-
-  li.appendChild(btn);
-  lista.appendChild(li);
-
-  total += precio;
-  totalSpan.textContent = total;
-}
-
-// ===== CONFIRMAR =====
-document.getElementById("btnConfirmar")
-.addEventListener("click", async () => {
-
-  if (pedido.length === 0) {
-    alert("No hay productos");
-    return;
   }
 
-  const idPedido = Date.now();
+  document.getElementById("btnPagar").addEventListener("click", () => {
+    if (pedido.length === 0) {
+      alert("No hay productos en el pedido");
+      return;
+    }
 
-  const pedidoFinal = {
-    id: idPedido,
-    mesa: mesa,
-    items: pedido,
-    total: total,
-    hora: new Date().toLocaleTimeString(),
-    estado: "esperando_pago"
-  };
+    const idPedido = Date.now();
 
-  // ENVIAR A SUPABASE
-  const { error } = await supabase
-    .from("pedidos")
-    .insert([pedidoFinal]);
+    document.body.innerHTML = `
+      <h2>✅ Pedido registrado</h2>
+      <p>
+        Un mozo se acercará para cobrar.<br><br>
+        Mostrá este QR luego del pago
+      </p>
 
-  if (error) {
-    alert("Error al guardar pedido");
-    console.log(error);
-    return;
-  }
+      <img 
+        src="https://api.qrserver.com/v1/create-qr-code/?size=250x250&bgcolor=ffffff&color=000000&data=https://menu-restaurante-one.vercel.app/validar.html?id=${idPedido}"
+        alt="QR"
+      >
+    `;
+  });
 
-  // MOSTRAR QR
-  document.body.innerHTML = `
-    <h2>✅ Pedido registrado</h2>
-
-    <p>
-    Un mozo se acercará para cobrar.<br><br>
-    📌 Luego del pago, mostrale este QR
-    </p>
-
-    <img src="https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=https://shiny-sunflower-7fbae0.netlify.app/validar.html?id=${idPedido}">
-  `;
-});
-
-
+  renderMenu();
 </script>
-
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
-<script>
-const supabaseUrl = "https://sdxulxjqmhuvnyfhjwxb.supabase.co";
-const supabaseKey = "sb_publishable_5j9hDUSbTCSggj7RM0aADA_9Xlv2wwj";
-
-const supabase = window.supabase.createClient(
-  supabaseUrl,
-  supabaseKey
-);
-
-console.log("✅ Supabase conectado correctamente");
-</script>
-
-
-
-
 
 </body>
 </html>
+
+
