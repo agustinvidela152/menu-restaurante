@@ -60,7 +60,7 @@
   const supabaseUrl = "https://sdxulxjqmhuvnyfhjwxb.supabase.co";
   const supabaseKey = "sb_publishable_5j9hDUSbTCSggj7RM0aADA_9Xlv2wwj";
 
-  const supabase = window.supabase.createClient(
+  const supabaseClient = window.supabase.createClient(
     supabaseUrl,
     supabaseKey
   );
@@ -126,7 +126,7 @@
 
     const total = pedido.reduce((s, p) => s + p.precio, 0);
 
-    const { data, error } = await supabase
+    const { data, error } = await supabaseClient
       .from("pedidos")
       .insert([{
         items: pedido,
