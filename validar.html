@@ -3,15 +3,31 @@
 <head>
   <meta charset="UTF-8">
   <title>Validar pago</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f5f5f5;
+      padding: 40px;
+      text-align: center;
+    }
+
+    h1 {
+      color: #28a745;
+    }
+  </style>
 </head>
+
 <body>
 
-<h2 id="estado">Procesando pago...</h2>
+<h1 id="estado">Procesando pago...</h1>
 
 <!-- SUPABASE SDK -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <script>
+  /* =========================
+     🔑 CONFIG SUPABASE
+     ========================= */
   const supabaseUrl = "https://sdxulxjqmhuvnyfhjwxb.supabase.co";
   const supabaseKey = "sb_publishable_5j9hDUSbTCSggj7RM0aADA_9Xlv2wwj";
 
@@ -20,19 +36,26 @@
     supabaseKey
   );
 
+  /* =========================
+     📦 OBTENER ID DEL PEDIDO
+     ========================= */
   const params = new URLSearchParams(window.location.search);
-  const id = params.get("id");
+  const idPedido = params.get("id");
 
+  if (!idPedido) {
+    document.getElementById("estado").textContent = "❌ Pedido inválido";
+  } else {
+    validarPago();
+  }
+
+  /* =========================
+     ✅ VALIDAR PAGO
+     ========================= */
   async function validarPago() {
-    if (!id) {
-      document.getElementById("estado").textContent = "❌ ID inválido";
-      return;
-    }
-
     const { error } = await supabase
       .from("pedidos")
       .update({ estado: "pagado" })
-      .eq("id", id);
+      .eq("id", idPedido);
 
     if (error) {
       console.error(error);
@@ -42,14 +65,14 @@
     }
 
     document.getElementById("estado").innerHTML = `
-      ✅ Pago confirmado<br>
+      ✅ Pago confirmado<br><br>
       El pedido fue enviado a cocina
     `;
   }
-
-  validarPago();
 </script>
 
 </body>
 </html>
+
+
 
