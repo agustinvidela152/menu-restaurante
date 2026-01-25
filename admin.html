@@ -2,14 +2,11 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8">
-  <title>Admin - Mozos</title>
-
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+  <title>Admin - Restaurante</title>
 
   <style>
     body {
-      margin: 0;
-      font-family: Arial;
+      font-family: Arial, sans-serif;
       background: #f5f5f5;
       height: 100vh;
       display: flex;
@@ -17,158 +14,69 @@
       align-items: center;
     }
 
-    .card {
+    .login-box {
       background: white;
-      padding: 25px;
-      width: 360px;
+      padding: 30px;
       border-radius: 10px;
-      box-shadow: 0 4px 10px rgba(0,0,0,.1);
-    }
-
-    h2 {
+      width: 320px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.15);
       text-align: center;
     }
 
-    input, button {
+    input {
       width: 100%;
       padding: 10px;
       margin-top: 10px;
-      font-size: 14px;
+      font-size: 16px;
     }
 
     button {
-      cursor: pointer;
-      border: none;
-      border-radius: 5px;
+      width: 100%;
+      margin-top: 15px;
+      padding: 12px;
+      font-size: 16px;
       background: #007bff;
       color: white;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
     }
 
-    .mozo {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-top: 8px;
-      font-size: 14px;
-    }
-
-    .off {
-      opacity: 0.5;
-    }
-
-    .danger {
-      background: #dc3545;
-    }
-
-    .ok {
-      background: #28a745;
+    .error {
+      color: red;
+      margin-top: 10px;
+      display: none;
     }
   </style>
 </head>
 
 <body>
 
-<div class="card" id="login">
+<div class="login-box">
   <h2>🔐 Admin</h2>
-  <input type="password" id="claveAdmin" placeholder="Clave del dueño">
-  <button onclick="loginAdmin()">Ingresar</button>
-  <p id="msg"></p>
-</div>
 
-<div class="card" id="panel" style="display:none;">
-  <h2>👨‍🍳 Mozos</h2>
+  <input type="password" id="password" placeholder="Contraseña admin">
+  <button onclick="login()">Ingresar</button>
 
-  <div id="listaMozos"></div>
-
-  <hr>
-
-  <h3>➕ Nuevo mozo</h3>
-  <input id="nuevoNombre" placeholder="Nombre">
-  <input id="nuevoPin" placeholder="PIN">
-  <button onclick="crearMozo()">Agregar</button>
-
-  <hr>
-
-  <button class="danger" onclick="cerrarSesiones()">Cerrar sesión de todos</button>
+  <div id="error" class="error">❌ Contraseña incorrecta</div>
 </div>
 
 <script>
-  /* 🔑 CONFIG SUPABASE */
-  const supabase = window.supabase.createClient(
-    "https://sdxulxjqmhuvnyfhjwxb.supabase.co",
-    "sb_publishable_5j9hDUSbTCSggj7RM0aADA_9Xlv2wwj"
-  );
+  const ADMIN_PASSWORD = "admin123";
 
-  const CLAVE_ADMIN = "admin123";
+  function login() {
+    const input = document.getElementById("password").value;
+    const error = document.getElementById("error");
 
-  function loginAdmin() {
-    const clave = document.getElementById("claveAdmin").value;
-    if (clave !== CLAVE_ADMIN) {
-      document.getElementById("msg").textContent = "❌ Clave incorrecta";
-      return;
+    if (input === ADMIN_PASSWORD) {
+      localStorage.setItem("adminAuth", "true");
+      window.location.href = "mozo.html";
+    } else {
+      error.style.display = "block";
     }
-
-    document.getElementById("login").style.display = "none";
-    document.getElementById("panel").style.display = "block";
-    cargarMozos();
-  }
-
-  async function cargarMozos() {
-    const { data } = await supabase
-      .from("mozos")
-      .select("*")
-      .order("id");
-
-    const cont = document.getElementById("listaMozos");
-    cont.innerHTML = "";
-
-    data.forEach(m => {
-      const div = document.createElement("div");
-      div.className = "mozo" + (m.activo ? "" : " off");
-
-      div.innerHTML = `
-        <span>${m.nombre} (${m.pin})</span>
-        <button class="${m.activo ? 'danger' : 'ok'}">
-          ${m.activo ? 'Desactivar' : 'Activar'}
-        </button>
-      `;
-
-      div.querySelector("button").onclick = () =>
-        toggleMozo(m.id, !m.activo);
-
-      cont.appendChild(div);
-    });
-  }
-
-  async function toggleMozo(id, estado) {
-    await supabase
-      .from("mozos")
-      .update({ activo: estado })
-      .eq("id", id);
-
-    cargarMozos();
-  }
-
-  async function crearMozo() {
-    const nombre = document.getElementById("nuevoNombre").value;
-    const pin = document.getElementById("nuevoPin").value;
-
-    if (!nombre || !pin) return alert("Completar datos");
-
-    await supabase
-      .from("mozos")
-      .insert([{ nombre, pin }]);
-
-    document.getElementById("nuevoNombre").value = "";
-    document.getElementById("nuevoPin").value = "";
-
-    cargarMozos();
-  }
-
-  async function cerrarSesiones() {
-    alert("Por ahora esto es lógico. Luego lo conectamos con sesiones reales.");
   }
 </script>
 
 </body>
 </html>
+
