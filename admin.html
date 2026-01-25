@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Admin - Mozos</title>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial;
+      background: #f5f5f5;
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .card {
+      background: white;
+      padding: 25px;
+      width: 360px;
+      border-radius: 10px;
+      box-shadow: 0 4px 10px rgba(0,0,0,.1);
+    }
+
+    h2 {
+      text-align: center;
+    }
+
+    input, button {
+      width: 100%;
+      padding: 10px;
+      margin-top: 10px;
+      font-size: 14px;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      border-radius: 5px;
+      background: #007bff;
+      color: white;
+    }
+
+    .mozo {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 8px;
+      font-size: 14px;
+    }
+
+    .off {
+      opacity: 0.5;
+    }
+
+    .danger {
+      background: #dc3545;
+    }
+
+    .ok {
+      background: #28a745;
+    }
+  </style>
+</head>
+
+<body>
+
+<div class="card" id="login">
+  <h2>🔐 Admin</h2>
+  <input type="password" id="claveAdmin" placeholder="Clave del dueño">
+  <button onclick="loginAdmin()">Ingresar</button>
+  <p id="msg"></p>
+</div>
+
+<div class="card" id="panel" style="display:none;">
+  <h2>👨‍🍳 Mozos</h2>
+
+  <div id="listaMozos"></div>
+
+  <hr>
+
+  <h3>➕ Nuevo mozo</h3>
+  <input id="nuevoNombre" placeholder="Nombre">
+  <input id="nuevoPin" placeholder="PIN">
+  <button onclick="crearMozo()">Agregar</button>
+
+  <hr>
+
+  <button class="danger" onclick="cerrarSesiones()">Cerrar sesión de todos</button>
+</div>
+
+<script>
+  /* 🔑 CONFIG SUPABASE */
+  const supabase = window.supabase.createClient(
+    "https://sdxulxjqmhuvnyfhjwxb.supabase.co",
+    "sb_publishable_5j9hDUSbTCSggj7RM0aADA_9Xlv2wwj"
+  );
+
+  const CLAVE_ADMIN = "admin123";
+
+  function loginAdmin() {
+    const clave = document.getElementById("claveAdmin").value;
+    if (clave !== CLAVE_ADMIN) {
+      document.getElementById("msg").textContent = "❌ Clave incorrecta";
+      return;
+    }
+
+    document.getElementById("login").style.display = "none";
+    document.getElementById("panel").style.display = "block";
+    cargarMozos();
+  }
+
+  async function cargarMozos() {
+    const { data } = await supabase
+      .from("mozos")
+      .select("*")
+      .order("id");
+
+    const cont = document.getElementById("listaMozos");
+    cont.innerHTML = "";
+
+    data.forEach(m => {
+      const div = document.createElement("div");
+      div.className = "mozo" + (m.activo ? "" : " off");
+
+      div.innerHTML = `
+        <span>${m.nombre} (${m.pin})</span>
+        <button class="${m.activo ? 'danger' : 'ok'}">
+          ${m.activo ? 'Desactivar' : 'Activar'}
+        </button>
+      `;
+
+      div.querySelector("button").onclick = () =>
+        toggleMozo(m.id, !m.activo);
+
+      cont.appendChild(div);
+    });
+  }
+
+  async function toggleMozo(id, estado) {
+    await supabase
+      .from("mozos")
+      .update({ activo: estado })
+      .eq("id", id);
+
+    cargarMozos();
+  }
+
+  async function crearMozo() {
+    const nombre = document.getElementById("nuevoNombre").value;
+    const pin = document.getElementById("nuevoPin").value;
+
+    if (!nombre || !pin) return alert("Completar datos");
+
+    await supabase
+      .from("mozos")
+      .insert([{ nombre, pin }]);
+
+    document.getElementById("nuevoNombre").value = "";
+    document.getElementById("nuevoPin").value = "";
+
+    cargarMozos();
+  }
+
+  async function cerrarSesiones() {
+    alert("Por ahora esto es lógico. Luego lo conectamos con sesiones reales.");
+  }
+</script>
+
+</body>
+</html>

@@ -1,85 +1,79 @@
 <!DOCTYPE html>
 <html lang="es">
-<head><style>
-body{
-  font-family:Arial;
-  background:#f2f2f2;
-  padding:10px;
-}
-div{
-  background:white;
-  border-radius:10px;
-}
-button{
-  padding:10px;
-  border:none;
-  border-radius:8px;
-  background:#007bff;
-  color:white;
-}
-</style>
+<head>
+  <meta charset="UTF-8">
+  <title>Login Mozo</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
 
-<meta charset="UTF-8">
-<title>Mozo</title>
+  <style>
+    body {
+      font-family: Arial;
+      background: #f5f5f5;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+    }
+    .card {
+      background: white;
+      padding: 30px;
+      border-radius: 10px;
+      width: 300px;
+      text-align: center;
+    }
+    input, button {
+      width: 100%;
+      padding: 10px;
+      margin-top: 10px;
+    }
+    button {
+      background: #007bff;
+      color: white;
+      border: none;
+      cursor: pointer;
+    }
+  </style>
 </head>
 
 <body>
-
-<h2>🔐 Login Mozo</h2>
-<input type="password" id="clave">
-<button id="btnLogin">Entrar</button>
-
-<hr>
-
-<div id="panel" style="display:none">
-<h1>📋 Mozo</h1>
-<div id="lista"></div>
-</div>
+  <div class="card">
+    <h2>🔐 Mozo</h2>
+    <input id="nombre" placeholder="Nombre">
+    <input id="pin" type="password" placeholder="PIN">
+    <button onclick="login()">Ingresar</button>
+    <p id="msg"></p>
+  </div>
 
 <script>
-const CLAVE_MOZO="1234";
+  const supabase = window.supabase.createClient(
+    "https://sdxulxjqmhuvnyfhjwxb.supabase.co",
+    "sb_publishable_5j9hDUSbTCSggj7RM0aADA_9Xlv2wwj"
+  );
 
-document.getElementById("btnLogin").addEventListener("click",()=>{
-  if(document.getElementById("clave").value===CLAVE_MOZO){
-    document.getElementById("panel").style.display="block";
-    document.querySelector("h2").style.display="none";
-  } else alert("Clave incorrecta");
-});
+  async function login() {
+    const nombre = document.getElementById("nombre").value;
+    const pin = document.getElementById("pin").value;
 
-function cargar(){
-  const cont=document.getElementById("lista");
-  cont.innerHTML="";
+    const { data, error } = await supabase
+      .from("mozos")
+      .select("*")
+      .eq("nombre", nombre)
+      .eq("pin", pin)
+      .eq("activo", true)
+      .single();
 
-  const pedidos=JSON.parse(localStorage.getItem("pedidos"))||[];
-
-  pedidos.forEach((p,i)=>{
-    if(p.estado==="listo"){
-      const div=document.createElement("div");
-      div.style.border="1px solid black";
-      div.style.margin="10px";
-      div.style.padding="10px";
-
-      div.innerHTML=`
-        <h3>Mesa ${p.mesa}</h3>
-        <p>Pedido listo</p>
-        <button onclick="entregar(${i})">Entregar</button>
-      `;
-      cont.appendChild(div);
+    if (error || !data) {
+      document.getElementById("msg").textContent = "❌ Acceso denegado";
+      return;
     }
-  });
-}
 
-function entregar(i){
-  const pedidos=JSON.parse(localStorage.getItem("pedidos"));
-  pedidos.splice(i,1);
-  localStorage.setItem("pedidos",JSON.stringify(pedidos));
-  cargar();
-}
-
-setInterval(cargar,1000);
+    localStorage.setItem("mozo", JSON.stringify(data));
+    window.location.href = "validar.html";
+  }
 </script>
-
 </body>
 </html>
+
+
 
 
