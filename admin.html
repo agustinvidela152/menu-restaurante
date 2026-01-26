@@ -65,7 +65,8 @@
   const supabaseUrl = "https://sdxulxjqmhuvnyfhjwxb.supabase.co";
   const supabaseKey = "sb_publishable_5j9hDUSbTCSggj7RM0aADA_9Xlv2wwj";
 
-  const supabase = window.supabase.createClient(
+  // ⚠️ NOMBRE DISTINTO
+  const supabaseClient = window.supabase.createClient(
     supabaseUrl,
     supabaseKey
   );
@@ -84,7 +85,7 @@
       return;
     }
 
-    const { data, error } = await supabase
+    const { data, error } = await supabaseClient
       .from("admin")
       .select("*")
       .eq("usuario", usuario)
@@ -96,11 +97,11 @@
       return;
     }
 
-    // LOGIN OK
     localStorage.setItem("adminLogueado", "true");
     window.location.href = "mozo.html";
   });
 </script>
+
 
 </body>
 </html>
