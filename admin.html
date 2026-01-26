@@ -3,75 +3,201 @@
 <head>
   <meta charset="UTF-8">
   <title>Admin - Restaurante</title>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+
   <style>
     body {
-      font-family: Arial;
+      font-family: Arial, sans-serif;
       background: #f5f5f5;
       height: 100vh;
+      margin: 0;
       display: flex;
-      justify-content: center;
       align-items: center;
+      justify-content: center;
     }
-    .box {
+
+    .card {
       background: white;
-      padding: 30px;
-      width: 320px;
-      border-radius: 10px;
-      box-shadow: 0 4px 10px rgba(0,0,0,.15);
-      text-align: center;
+      padding: 25px;
+      border-radius: 8px;
+      width: 350px;
+      box-shadow: 0 4px 10px rgba(0,0,0,.1);
     }
+
+    h2 {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
     input, button {
       width: 100%;
-      padding: 12px;
+      padding: 10px;
       margin-top: 10px;
       font-size: 16px;
     }
+
     button {
+      cursor: pointer;
+      border: none;
+      border-radius: 5px;
+    }
+
+    .btn {
       background: #007bff;
       color: white;
-      border: none;
-      border-radius: 6px;
-      cursor: pointer;
     }
-    .error {
-      color: red;
-      display: none;
-      margin-top: 10px;
+
+    .btn-danger {
+      background: #dc3545;
+      color: white;
+      margin-top: 20px;
+    }
+
+    .mozo {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 8px;
+      background: #eee;
+      padding: 6px;
+      border-radius: 4px;
     }
   </style>
 </head>
 
 <body>
 
-<div class="box">
-  <h2>🔐 Admin</h2>
-
-  <input id="user" placeholder="Usuario">
-  <input id="pass" type="password" placeholder="Contraseña">
-
-  <button onclick="login()">Ingresar</button>
-
-  <div id="error" class="error">❌ Datos incorrectos</div>
-</div>
+<div class="card" id="app"></div>
 
 <script>
+  /* ===============================
+     🔑 SUPABASE CONFIG
+     =============================== */
+  const SUPABASE_URL = "https://sdxulxjqmhuvnyfhjwxb.supabase.co";
+  const SUPABASE_KEY = "sb_publishable_5j9hDUSbTCSggj7RM0aADA_9Xlv2wwj";
+
+  const supabase = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
+  );
+
+  /* ===============================
+     🔐 CREDENCIALES ADMIN
+     =============================== */
   const ADMIN_USER = "admin";
   const ADMIN_PASS = "admin123";
+
+  const app = document.getElementById("app");
+
+  /* ===============================
+     🧠 CONTROL DE SESIÓN
+     =============================== */
+  if (sessionStorage.getItem("admin") === "ok") {
+    mostrarPanel();
+  } else {
+    mostrarLogin();
+  }
+
+  /* ===============================
+     🔐 LOGIN
+     =============================== */
+  function mostrarLogin() {
+    app.innerHTML = `
+      <h2>Admin</h2>
+      <input id="user" placeholder="Usuario">
+      <input id="pass" type="password" placeholder="Contraseña">
+      <button class="btn" onclick="login()">Ingresar</button>
+    `;
+  }
 
   function login() {
     const u = document.getElementById("user").value;
     const p = document.getElementById("pass").value;
 
     if (u === ADMIN_USER && p === ADMIN_PASS) {
-      localStorage.setItem("adminAuth", "true");
-      window.location.href = "admin-panel.html";
+      sessionStorage.setItem("admin", "ok");
+      mostrarPanel();
     } else {
-      document.getElementById("error").style.display = "block";
+      alert("Credenciales incorrectas");
     }
+  }
+
+  /* ===============================
+     🧑‍🍳 PANEL DE MOZOS
+     =============================== */
+  async function mostrarPanel() {
+    app.innerHTML = `
+      <h2>Mozos</h2>
+
+      <input id="nuevoNombre" placeholder="Nombre del mozo">
+      <input id="nuevaPass" placeholder="Contraseña">
+      <button class="btn" onclick="crearMozo()">Agregar mozo</button>
+
+      <div id="listaMozos" style="margin-top:15px"></div>
+
+      <button class="btn-danger" onclick="logout()">Cerrar sesión</button>
+    `;
+
+    cargarMozos();
+  }
+
+  async function cargarMozos() {
+    const { data, error } = await supabase.from("mozos").select("*");
+
+    if (error) {
+      console.error(error);
+      return;
+    }
+
+    const lista = document.getElementById("listaMozos");
+    lista.innerHTML = "";
+
+    data.forEach(m => {
+      const div = document.createElement("div");
+      div.className = "mozo";
+      div.innerHTML = `
+        <span>${m.nombre}</span>
+        <button onclick="borrarMozo(${m.id})">❌</button>
+      `;
+      lista.appendChild(div);
+    });
+  }
+
+  async function crearMozo() {
+    const nombre = document.getElementById("nuevoNombre").value;
+    const pass = document.getElementById("nuevaPass").value;
+
+    if (!nombre || !pass) {
+      alert("Completar todos los campos");
+      return;
+    }
+
+    await supabase.from("mozos").insert([
+      { nombre, password: pass }
+    ]);
+
+    document.getElementById("nuevoNombre").value = "";
+    document.getElementById("nuevaPass").value = "";
+
+    cargarMozos();
+  }
+
+  async function borrarMozo(id) {
+    await supabase.from("mozos").delete().eq("id", id);
+    cargarMozos();
+  }
+
+  /* ===============================
+     🚪 LOGOUT
+     =============================== */
+  function logout() {
+    sessionStorage.removeItem("admin");
+    mostrarLogin();
   }
 </script>
 
 </body>
 </html>
+
 
 
