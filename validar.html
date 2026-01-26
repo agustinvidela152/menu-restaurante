@@ -53,7 +53,7 @@
   const id = params.get("id");
 
   async function confirmar() {
-    const { error } = await supabase
+    const { error } = await supabaseClient
       .from("pedidos")
       .update({
         estado: "en_cocina",
