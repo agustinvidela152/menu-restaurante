@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Panel Admin - Restaurante</title>
+
+  <!-- SUPABASE SDK (UNA SOLA VEZ) -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #f4f6f8;
+    }
+
+    header {
+      background: #1f2937;
+      color: white;
+      padding: 15px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    header h1 {
+      font-size: 18px;
+      margin: 0;
+    }
+
+    header button {
+      background: #dc2626;
+      border: none;
+      color: white;
+      padding: 8px 12px;
+      cursor: pointer;
+      border-radius: 4px;
+    }
+
+    .container {
+      max-width: 900px;
+      margin: 30px auto;
+      padding: 0 20px;
+    }
+
+    .card {
+      background: white;
+      padding: 20px;
+      border-radius: 8px;
+      margin-bottom: 20px;
+      box-shadow: 0 0 10px rgba(0,0,0,.05);
+    }
+
+    h2 {
+      margin-top: 0;
+    }
+
+    input, button {
+      padding: 10px;
+      margin-top: 10px;
+    }
+
+    input {
+      width: 100%;
+      margin-bottom: 10px;
+    }
+
+    .btn {
+      background: #2563eb;
+      color: white;
+      border: none;
+      cursor: pointer;
+      border-radius: 4px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+    }
+
+    th, td {
+      padding: 10px;
+      border-bottom: 1px solid #ddd;
+      text-align: left;
+    }
+
+    .off {
+      color: red;
+    }
+
+    .on {
+      color: green;
+    }
+  </style>
+</head>
+
+<body>
+
+<header>
+  <h1>Panel de Administración</h1>
+  <button onclick="logout()">Cerrar sesión</button>
+</header>
+
+<div class="container">
+
+  <!-- CREAR MOZO -->
+  <div class="card">
+    <h2>➕ Agregar mozo</h2>
+    <input id="nuevoNombre" placeholder="Nombre del mozo">
+    <input id="nuevoPin" type="password" placeholder="PIN">
+    <button class="btn" onclick="crearMozo()">Crear mozo</button>
+    <p id="msg"></p>
+  </div>
+
+  <!-- LISTADO -->
+  <div class="card">
+    <h2>👨‍🍳 Mozos</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Nombre</th>
+          <th>Estado</th>
+          <th>Acción</th>
+        </tr>
+      </thead>
+      <tbody id="tablaMozos"></tbody>
+    </table>
+  </div>
+
+</div>
+
+<script>
+  // 🔐 PROTECCIÓN
+  if (localStorage.getItem("adminLogueado") !== "true") {
+    window.location.href = "admin.html";
+  }
+
+  // 🔗 SUPABASE CLIENT
+  const supabaseClient = window.supabase.createClient(
+    "https://sdxulxjqmhuvnyfhjwxb.supabase.co",
+    "sb_publishable_5j9hDUSbTCSggj7RM0aADA_9Xlv2wwj"
+  );
+
+  async function cargarMozos() {
+    const { data } = await supabaseClient
+      .from("mozos")
+      .select("*")
+      .order("nombre");
+
+    const tbody = document.getElementById("tablaMozos");
+    tbody.innerHTML = "";
+
+    data.forEach(m => {
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td>${m.nombre}</td>
+        <td class="${m.activo ? 'on' : 'off'}">
+          ${m.activo ? "Activo" : "Inactivo"}
+        </td>
+        <td>
+          <button onclick="toggleMozo(${m.id}, ${m.activo})">
+            ${m.activo ? "Desactivar" : "Activar"}
+          </button>
+        </td>
+      `;
+      tbody.appendChild(tr);
+    });
+  }
+
+  async function crearMozo() {
+    const nombre = document.getElementById("nuevoNombre").value.trim();
+    const pin = document.getElementById("nuevoPin").value.trim();
+
+    if (!nombre || !pin) {
+      document.getElementById("msg").textContent = "Completá todos los campos";
+      return;
+    }
+
+    await supabaseClient.from("mozos").insert([{
+      nombre,
+      pin,
+      activo: true
+    }]);
+
+    document.getElementById("nuevoNombre").value = "";
+    document.getElementById("nuevoPin").value = "";
+    document.getElementById("msg").textContent = "Mozo creado";
+
+    cargarMozos();
+  }
+
+  async function toggleMozo(id, activo) {
+    await supabaseClient
+      .from("mozos")
+      .update({ activo: !activo })
+      .eq("id", id);
+
+    cargarMozos();
+  }
+
+  function logout() {
+    localStorage.removeItem("adminLogueado");
+    window.location.href = "admin.html";
+  }
+
+  cargarMozos();
+</script>
+
+</body>
+</html>
